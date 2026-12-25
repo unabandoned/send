@@ -14,15 +14,15 @@
 
 var createError = require('http-errors')
 var debug = require('debug')('send')
-var encodeUrl = require('encodeurl')
+var { encodeUrl } = require('encodeurl')
 var escapeHtml = require('escape-html')
-var etag = require('etag')
-var fresh = require('fresh')
+var { etag } = require('etag')
+var { fresh } = require('fresh')
 var fs = require('fs')
 var mime = require('mime-types')
 var ms = require('ms')
 var onFinished = require('on-finished')
-var parseRange = require('range-parser')
+var { combineRanges, parse: parseRange } = require('range-parser')
 var path = require('path')
 var statuses = require('statuses')
 var Stream = require('stream')
@@ -332,10 +332,7 @@ SendStream.prototype.onStatError = function onStatError (error) {
  */
 
 SendStream.prototype.isFresh = function isFresh () {
-  return fresh(this.req.headers, {
-    etag: this.res.getHeader('ETag'),
-    'last-modified': this.res.getHeader('Last-Modified')
-  })
+  return fresh(this.req.headers, this.res)
 }
 
 /**
@@ -537,18 +534,15 @@ SendStream.prototype.send = function send (path, stat) {
   // Range support
   if (this._acceptRanges && BYTES_RANGE_REGEXP.test(ranges)) {
     // parse
-    ranges = parseRange(len, ranges, {
-      combine: true
-    })
+    var parsed = parseRange(len, ranges)
 
     // If-Range support
     if (!this.isRangeFresh()) {
       debug('range stale')
-      ranges = -2
-    }
-
-    // unsatisfiable
-    if (ranges === -1) {
+    } else if (parsed.code & 1) {
+      // syntactically invalid ranges are treated as a regular response
+      debug('range invalid')
+    } else if (parsed.ranges.length === 0 && parsed.code !== 0) {
       debug('range unsatisfiable')
 
       // Content-Range
@@ -558,19 +552,21 @@ SendStream.prototype.send = function send (path, stat) {
       return this.error(416, {
         headers: { 'Content-Range': res.getHeader('Content-Range') }
       })
-    }
+    } else {
+      var combined = combineRanges(parsed.ranges)
 
-    // valid (syntactically invalid/multiple ranges are treated as a regular response)
-    if (ranges !== -2 && ranges.length === 1) {
-      debug('range %j', ranges)
+      // valid (multiple ranges are treated as a regular response)
+      if (combined.length === 1) {
+        debug('range %j', combined)
 
-      // Content-Range
-      res.statusCode = 206
-      res.setHeader('Content-Range', contentRange('bytes', len, ranges[0]))
+        // Content-Range
+        res.statusCode = 206
+        res.setHeader('Content-Range', contentRange('bytes', len, combined[0]))
 
-      // adjust for requested range
-      offset += ranges[0].start
-      len = ranges[0].end - ranges[0].start + 1
+        // adjust for requested range
+        offset += combined[0].start
+        len = combined[0].end - combined[0].start + 1
+      }
     }
   }
 
