@@ -1,0 +1,29 @@
+schema: 1
+
+package: "@unabandoned/send"
+
+upstream:
+  repo: pillarjs/send
+  reason: "no npm release since 1.2.1 in December 2025, while five of its dependencies moved to new majors"
+
+summary: >-
+  Streams a file from disk as an HTTP response, with range requests,
+  conditional requests and caching headers.
+
+why-forked: >-
+  @unabandoned/serve-static streams every file through it, and upstream had
+  gone a year without a release with encodeurl, etag, fresh, range-parser and
+  statuses each a major behind. The upstream repository still receives
+  commits, so if it resumes releasing, moving back is an option. The fork
+  moves to the new majors, which are ES modules and need Node 22.12 or later,
+  ships the If-Match fix merged upstream after 1.2.1, and runs its tests on
+  node:test.
+
+used-by:
+  - consumer: "@unabandoned/serve-static"
+    purpose: >-
+      streams the files it serves, with range and conditional request support
+
+status: active
+
+tags: [http, static, range, streaming]
