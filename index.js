@@ -68,6 +68,38 @@ var UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/
 module.exports = send
 
 /**
+ * The parts of mime 1.x that send 0.x exposed as `send.mime`. Express 4 reads
+ * them for `res.type()`, `res.send()` and `req.accepts()`.
+ * @public
+ */
+
+module.exports.mime = {
+  default_type: 'application/octet-stream',
+  types: mime.types,
+  extensions: mime.extensions,
+
+  lookup: function (path, fallback) {
+    return mime.lookup(path) || fallback || this.default_type
+  },
+
+  extension: function (type) {
+    return mime.extension(type) || undefined
+  },
+
+  define: function (map) {
+    for (var type in map) {
+      map[type].forEach(function (ext) { mime.types[ext] = type })
+    }
+  },
+
+  charsets: {
+    lookup: function (type, fallback) {
+      return /^text\/|^application\/(javascript|json)/.test(type) ? 'UTF-8' : fallback
+    }
+  }
+}
+
+/**
  * Return a `SendStream` for `req` and `path`.
  *
  * @param {object} req
