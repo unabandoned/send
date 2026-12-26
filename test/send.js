@@ -1381,3 +1381,31 @@ function shouldNotHaveHeader (header) {
     assert.ok(!(header.toLowerCase() in res.headers), 'should not have header ' + header)
   }
 }
+
+describe('send.mime', function () {
+  it('should look up types the way mime 1.x did', function () {
+    assert.strictEqual(send.mime.lookup('/a/b/page.html'), 'text/html')
+    assert.strictEqual(send.mime.lookup('json'), 'application/json')
+    assert.strictEqual(send.mime.lookup('file.nope'), 'application/octet-stream')
+    assert.strictEqual(send.mime.lookup('file.nope', 'text/plain'), 'text/plain')
+    assert.strictEqual(send.mime.extension('text/html'), 'html')
+    assert.strictEqual(send.mime.extension('nope/nope'), undefined)
+  })
+
+  it('should give text types a charset', function () {
+    assert.strictEqual(send.mime.charsets.lookup('text/html'), 'UTF-8')
+    assert.strictEqual(send.mime.charsets.lookup('application/json'), 'UTF-8')
+    assert.strictEqual(send.mime.charsets.lookup('image/png'), undefined)
+    assert.strictEqual(send.mime.charsets.lookup('image/png', 'binary'), 'binary')
+  })
+
+  it('should serve types added with define', function (t, done) {
+    send.mime.define({ 'text/x-tobi': ['txt'] })
+    t.after(function () { send.mime.define({ 'text/plain': ['txt'] }) })
+
+    request(app)
+      .get('/name.txt')
+      .expect('Content-Type', 'text/x-tobi; charset=utf-8')
+      .expect(200, 'tobi', done)
+  })
+})

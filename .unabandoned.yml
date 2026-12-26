@@ -17,12 +17,16 @@ why-forked: >-
   commits, so if it resumes releasing, moving back is an option. The fork
   moves to the new majors, which are ES modules and need Node 22.12 or later,
   ships the If-Match fix merged upstream after 1.2.1, and runs its tests on
-  node:test.
+  node:test. It keeps send.mime, which Express 4 uses to look up content types.
 
 used-by:
   - consumer: "@unabandoned/serve-static"
     purpose: >-
       streams the files it serves, with range and conditional request support
+  - consumer: "express 4"
+    purpose: >-
+      sends files, and looks up content types with send.mime, through an
+      override in our projects
 
 status: active
 

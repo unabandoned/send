@@ -130,6 +130,12 @@ The `SendStream` is an event emitter and will emit the following events:
 The `pipe` method is used to pipe the response into the Node.js HTTP response
 object, typically `send(req, path, options).pipe(res)`.
 
+### send.mime
+
+The mime 1.x functions that `send` 0.x exposed and Express 4 uses: `lookup`, `extension`,
+`define`, `default_type`, `types`, `extensions` and `charsets.lookup`. Types come from
+[mime-types](https://github.com/jshttp/mime-types).
+
 ## Error-handling
 
 By default when no `error` listeners are present an automatic response will be
