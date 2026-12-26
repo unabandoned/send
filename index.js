@@ -12,14 +12,14 @@
  * @private
  */
 
-var createError = require('http-errors')
-var debug = require('debug')('send')
+var createError = require('@unabandoned/http-errors')
+var debug = require('@unabandoned/debug')('send')
 var { encodeUrl } = require('encodeurl')
 var escapeHtml = require('escape-html')
 var { etag } = require('etag')
 var { fresh } = require('fresh')
 var fs = require('fs')
-var mime = require('mime-types')
+var mime = require('@unabandoned/mime-types')
 var ms = require('ms')
 var onFinished = require('on-finished')
 var { combineRanges, parse: parseRange } = require('range-parser')

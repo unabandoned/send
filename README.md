@@ -134,7 +134,7 @@ object, typically `send(req, path, options).pipe(res)`.
 
 The mime 1.x functions that `send` 0.x exposed and Express 4 uses: `lookup`, `extension`,
 `define`, `default_type`, `types`, `extensions` and `charsets.lookup`. Types come from
-[mime-types](https://github.com/jshttp/mime-types).
+[mime-types](https://github.com/unabandoned/mime-types).
 
 ## Error-handling
 
