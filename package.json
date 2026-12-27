@@ -58,5 +58,9 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "overrides": {
+    "debug": "npm:@unabandoned/debug@^5.0.0",
+    "mime-types": "npm:@unabandoned/mime-types@^4.0.0"
   }
 }
